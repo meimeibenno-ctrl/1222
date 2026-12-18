@@ -18,6 +18,7 @@ const bikeSource = 'https://www.youbike.com.tw/region/i/';
 places.forEach(p => {
   const info = mapPlaces.find(x => x.id === p.id);
   p.name = p.id === 'bakery' ? '顏新發餅舖' : p.name;
+  info.name = p.name;
   p.bike = mapBikes[info.bike].name;
   p.transit = `附近 YouBike 站為${p.bike}，站位請參考下方集章地圖。`;
   if (p.id === 'bakery') {
@@ -34,11 +35,15 @@ Object.values(routes).forEach(route => route.forEach(row => {
     row[4] = '餅舖位於中興路一段，與老街有一段距離。營業不一定，請先致電 04-2492-8611 確認。';
   }
 }));
+// 基礎頁面已先完成初次繪製，資料更新後同步重繪。
+routes.half[2] = ['11:10','找一份散步點心','老街周邊店家','步行，依現場店家選擇','沿街挑一份點心，店家營業時間請以現場為準。'];
+renderRoute('half');
+renderStamps();
 renderPlaces = function() {
   const root = document.querySelector('#places-grid');
   root.innerHTML = places.map((p,i) => {
     const info = mapPlaces[i];
-    return `<article class="place-card" tabindex="0" role="button" data-place="${p.id}" aria-label="查看${p.name}詳細資訊並收集印章"><div class="place-art" data-mark="${p.mark}"></div><div class="place-body"><div class="place-kicker"><span>0${i+1} / WALKING STOP</span></div><h3>${p.name}</h3><div class="place-facts"><span class="badge red">◷ ${p.stay}</span>${p.tags.map(t=>`<span class="badge blue">${t}</span>`).join('')}</div><p class="place-hours">● ${info.closed}</p><p class="place-transit">公車 ${p.bus}・步行 ${p.walk}<br>🚲 ${p.bike}</p><p class="place-reminder">✳ ${p.tip}</p><span class="place-open">點我看故事 ↗</span></div></article>`;
+    return `<article class="place-card" tabindex="0" role="button" data-place="${p.id}" aria-label="查看${p.name}詳細資訊並收集印章"><div class="place-art" data-mark="${p.mark}"></div><div class="place-body"><div class="place-kicker"><span>0${i+1} / WALKING STOP</span>${['fiber','culture','bakery'].includes(p.id)?`<span class="status ${openToday(p)?'':'closed'}">● ${p.id==='bakery'?'營業請先致電':openToday(p)?'今日開放':'今日公休'}</span>`:''}</div><h3>${p.name}</h3><div class="place-facts"><span class="badge red">◷ ${p.stay}</span>${p.tags.map(t=>`<span class="badge blue">${t}</span>`).join('')}</div><p class="place-hours">● ${info.closed}</p><p class="place-transit">公車 ${p.bus}・步行 ${p.walk}<br>🚲 ${p.bike}</p><p class="place-reminder">✳ ${p.tip}</p><span class="place-open">點我看故事 ↗</span></div></article>`;
   }).join('');
   root.querySelectorAll('.place-card').forEach(card => {
     const show = () => showPlace(card.dataset.place);
