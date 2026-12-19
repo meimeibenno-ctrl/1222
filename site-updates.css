@@ -1,10 +1,10 @@
 .place-hours{color:var(--blue);font-size:12px;margin:8px 0 4px;font-weight:600}
 .place-card{padding-bottom:12px}
-.hero .art-image{background:linear-gradient(180deg,transparent 42%,#27251e70),url('street-recent.jpg') center/cover}
-.postcard-art{background:linear-gradient(180deg,transparent 35%,#27251e85),url('street-recent.jpg') center/cover}
+.hero .art-image{background:linear-gradient(180deg,transparent 42%,#27251e70),url('street-view.jpg') center/cover}
+.postcard-art{background:linear-gradient(180deg,transparent 35%,#27251e85),url('street-view.jpg') center/cover}
 .place-card .place-art[data-mark="織"]{background:#ddd url('fiber.jpg') center/cover}
 .place-card .place-art[data-mark="史"]{background:#ddd url('culture.jpg') center/cover}
-.place-card .place-art[data-mark="街"]{background:#ddd url('street-recent.jpg') center/cover}
+.place-card .place-art[data-mark="街"]{background:#ddd url('street-view.jpg') center/cover}
 .place-card .place-art[data-mark="水"]{background:#ddd url('river.jpg') center/cover}
 .place-card .place-art[data-mark="餅"]{background:#8d6d51 url('bakery.png') center/cover}
 .place-art:after{color:#fff9;text-shadow:0 2px 8px #30271e55;pointer-events:none}
