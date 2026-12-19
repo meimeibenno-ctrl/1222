@@ -15,11 +15,57 @@ function showPlace(id){const p=places.find(x=>x.id===id);collected.add(id);persi
 function renderRoute(key){document.querySelector('#route-content').innerHTML=routes[key].map(x=>`<article class="timeline-item"><span class="timeline-time">${x[0]} <span class="timeline-dot"></span></span><h3>${x[1]}</h3><p><strong>${x[2]}</strong><br>${x[4]}</p><span class="timeline-move">↗ ${x[3]}</span></article>`).join('')}
 function renderStamps(){const list=document.querySelector('#stamp-list');if(!list)return;list.innerHTML=places.map(p=>`<span class="stamp ${collected.has(p.id)?'collected':''}" title="${p.name}">${collected.has(p.id)?p.mark:'·'}<small>${collected.has(p.id)?'已收集':'未收集'}</small></span>`).join('');const n=collected.size;document.querySelector('#stamp-progress-label').textContent=`已收集 ${n} / 5 枚`;document.querySelector('#stamp-progress-percent').textContent=`${Math.round(n/5*100)}%`;document.querySelector('#stamp-progress-bar').style.width=`${n/5*100}%`}
 function phrase(){const s=document.querySelector('#phrase-select');return s.value==='custom'?(document.querySelector('#custom-phrase').value||'今天不趕路，剛剛好。'):s.value}
-function drawCard(){const c=document.querySelector('#memory-canvas'),x=c.getContext('2d'),w=c.width,h=c.height;x.fillStyle='#F7F3EB';x.fillRect(0,0,w,h);x.strokeStyle='#D9D1C3';x.lineWidth=3;x.strokeRect(28,28,w-56,h-56);x.fillStyle='#A64B3E';x.font='22px sans-serif';x.fillText('DALI · WALKING JOURNAL',62,82);x.fillStyle='#2C302E';x.font='bold 48px serif';x.fillText('把今天，留在大里杙。',62,165);const g=x.createLinearGradient(60,220,740,720);[['#a8ad98',0],['#d8c39e',.45],['#a9644f',.46],['#b88968',.72],['#687a70',.73],['#536c62',1]].forEach(v=>g.addColorStop(v[1],v[0]));x.fillStyle=g;x.fillRect(60,220,680,490);x.fillStyle='#fff';x.font='bold 49px serif';x.fillText('慢慢走，',100,590);x.fillText('就會遇見。',100,650);x.fillStyle='#A64B3E';x.font='24px sans-serif';x.fillText('我的散步印記',62,775);places.forEach((p,i)=>{let cx=105+i*145;x.beginPath();x.arc(cx,855,37,0,Math.PI*2);x.lineWidth=3;x.strokeStyle=collected.has(p.id)?'#A64B3E':'#c7beb0';x.stroke();x.fillStyle=collected.has(p.id)?'#A64B3E':'#aaa';x.font='bold 28px serif';x.textAlign='center';x.fillText(collected.has(p.id)?p.mark:'·',cx,865);x.font='13px sans-serif';x.fillText(p.name.slice(0,5),cx,915)});x.textAlign='left';x.fillStyle='#2C302E';x.font='25px serif';x.fillText(phrase().slice(0,24),62,1000);x.fillStyle='#646863';x.font='17px sans-serif';x.fillText(new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(new Date()),62,1045);x.fillText(`已收集 ${collected.size} / 5 枚印章`,510,1045)}
+
+// Canvas 使用匿名跨來源載入，讓 PNG 匯出維持可用。
+let cardCoverImage = null;
+function loadCardImage(url, crossOrigin = false) {
+  return new Promise(resolve => {
+    const img = new Image();
+    if (crossOrigin) img.crossOrigin = 'anonymous';
+    const timer = setTimeout(() => { img.onload = img.onerror = null; resolve(null); }, 12000);
+    img.onload = () => { clearTimeout(timer); resolve(img); };
+    img.onerror = () => { clearTimeout(timer); resolve(null); };
+    img.src = url;
+  });
+}
+const cardCoverReady = (async () => {
+  const cover = await loadCardImage('https://i0.wp.com/journey.tw/wp-content/uploads/2021-01-10-153706-49.jpg?fit=2000%2C1335&quality=99&ssl=1', true);
+  cardCoverImage = cover || await loadCardImage('street-view.jpg');
+  const status = document.querySelector('#card-photo-status');
+  if (status) status.textContent = cover ? '封面攝影：旅行圖中・許傑' : cardCoverImage ? '封面暫無法載入，已使用備用街景。' : '封面載入失敗，請重新整理後再試。';
+  document.querySelector('#download-card').disabled = !cardCoverImage;
+  if (document.querySelector('#memory-modal').open) drawCard();
+  return !!cardCoverImage;
+})();
+function drawCard() {
+  const c=document.querySelector('#memory-canvas'), x=c.getContext('2d'), w=c.width, h=c.height;
+  x.fillStyle='#F7F3EB'; x.fillRect(0,0,w,h);
+  x.strokeStyle='#D9D1C3'; x.lineWidth=3; x.strokeRect(28,28,w-56,h-56);
+  x.fillStyle='#A64B3E'; x.font='22px sans-serif'; x.fillText('DALI · WALKING JOURNAL',62,82);
+  x.fillStyle='#2C302E'; x.font='bold 48px serif'; x.fillText('把今天，留在大里杙。',62,165);
+  const bx=60, by=220, bw=680, bh=490;
+  x.fillStyle='#d9d1c3'; x.fillRect(bx,by,bw,bh);
+  if (cardCoverImage) {
+    const iw=cardCoverImage.naturalWidth, ih=cardCoverImage.naturalHeight;
+    const scale=Math.max(bw/iw,bh/ih), dw=iw*scale, dh=ih*scale;
+    x.save(); x.beginPath(); x.rect(bx,by,bw,bh); x.clip();
+    x.drawImage(cardCoverImage,bx+(bw-dw)/2,by+(bh-dh)/2,dw,dh);
+    const shade=x.createLinearGradient(0,by+bh*.5,0,by+bh);
+    shade.addColorStop(0,'transparent'); shade.addColorStop(1,'rgba(35,29,22,.65)');
+    x.fillStyle=shade; x.fillRect(bx,by,bw,bh); x.restore();
+  }
+  x.fillStyle='#fff'; x.font='bold 49px serif'; x.fillText('慢慢走，',100,590); x.fillText('就會遇見。',100,650);
+  x.fillStyle='#A64B3E'; x.font='24px sans-serif'; x.fillText('我的散步印記',62,775);
+  places.forEach((p,i)=>{const cx=105+i*145; x.beginPath(); x.arc(cx,855,37,0,Math.PI*2); x.lineWidth=3; x.strokeStyle=collected.has(p.id)?'#A64B3E':'#c7beb0'; x.stroke(); x.fillStyle=collected.has(p.id)?'#A64B3E':'#aaa'; x.font='bold 28px serif'; x.textAlign='center'; x.fillText(collected.has(p.id)?p.mark:'·',cx,865); x.font='13px sans-serif'; x.fillText(p.name.slice(0,5),cx,915)});
+  x.textAlign='left'; x.fillStyle='#2C302E'; x.font='25px serif'; x.fillText(phrase().slice(0,24),62,1000);
+  x.fillStyle='#646863'; x.font='17px sans-serif'; x.fillText(new Intl.DateTimeFormat('zh-TW',{year:'numeric',month:'long',day:'numeric'}).format(new Date()),62,1045); x.fillText('已收集 '+collected.size+' / 5 枚印章',510,1045);
+  x.font='12px sans-serif'; x.fillText('封面來源：'+(cardCoverImage && cardCoverImage.src.includes('wp.com')?'旅行圖中・許傑':'臺中市政府觀光旅遊局'),62,1070);
+}
+
 renderPlaces();renderRoute('half');renderStamps();
 document.querySelectorAll('.route-tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.route-tab').forEach(t=>{t.classList.toggle('active',t===b);t.setAttribute('aria-selected',t===b?'true':'false')});renderRoute(b.dataset.route)}));
 document.querySelector('#collect-random').addEventListener('click',()=>{const remaining=places.filter(p=>!collected.has(p.id)),pool=remaining.length?remaining:places,p=pool[Math.floor(Math.random()*pool.length)];collected.add(p.id);persist();const b=document.querySelector('#collect-random');b.innerHTML=`已蓋下「${p.name}」印章 <span>✳</span>`;setTimeout(()=>b.innerHTML='一鍵蓋章體驗 <span>✳</span>',2000)});document.querySelector('#reset-stamps').addEventListener('click',()=>{collected.clear();persist()});
-const pm=document.querySelector('#place-modal'),mm=document.querySelector('#memory-modal');document.querySelectorAll('.modal-close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));[pm,mm].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));document.querySelector('#make-card').addEventListener('click',()=>{drawCard();mm.showModal()});document.querySelector('#phrase-select').addEventListener('change',e=>{document.querySelector('#custom-phrase').hidden=e.target.value!=='custom';drawCard()});document.querySelector('#custom-phrase').addEventListener('input',drawCard);document.querySelector('#download-card').addEventListener('click',()=>{drawCard();const a=document.createElement('a');a.download='大里杙-我的慢旅紀念卡.png';a.href=document.querySelector('#memory-canvas').toDataURL('image/png');a.click()});
+const pm=document.querySelector('#place-modal'),mm=document.querySelector('#memory-modal');document.querySelectorAll('.modal-close').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));[pm,mm].forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));document.querySelector('#make-card').addEventListener('click',()=>{drawCard();mm.showModal()});document.querySelector('#phrase-select').addEventListener('change',e=>{document.querySelector('#custom-phrase').hidden=e.target.value!=='custom';drawCard()});document.querySelector('#custom-phrase').addEventListener('input',drawCard);document.querySelector('#download-card').addEventListener('click',async()=>{if(!await cardCoverReady)return;drawCard();const a=document.createElement('a');a.download='大里杙-我的慢旅紀念卡.png';a.href=document.querySelector('#memory-canvas').toDataURL('image/png');a.click()});
 const fc=document.querySelector('#fortune-card');function drawFortune(){document.querySelector('#fortune-text').textContent=fortunes[Math.floor(Math.random()*fortunes.length)]}document.querySelector('#fortune-open').addEventListener('click',()=>{drawFortune();fc.classList.add('open');fc.setAttribute('aria-hidden','false')});document.querySelector('#fortune-again').addEventListener('click',drawFortune);document.querySelector('#fortune-close').addEventListener('click',()=>{fc.classList.remove('open');fc.setAttribute('aria-hidden','true')});
 const range=document.querySelector('.compare-range'),past=document.querySelector('.past-photo'),divider=document.querySelector('.compare-divider'),handle=document.querySelector('.compare-handle');range.addEventListener('input',()=>{past.style.width=`${range.value}%`;divider.style.left=`${range.value}%`;handle.setAttribute('aria-valuenow',range.value)});
 const menu=document.querySelector('.menu-toggle'),nav=document.querySelector('.main-nav');menu.addEventListener('click',()=>{const o=nav.classList.toggle('open');menu.setAttribute('aria-expanded',o?'true':'false');menu.setAttribute('aria-label',o?'關閉導覽選單':'開啟導覽選單')});nav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{nav.classList.remove('open');menu.setAttribute('aria-expanded','false')}));
