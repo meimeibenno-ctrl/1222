@@ -1,10 +1,10 @@
 // 地點座標與站點資料集中維護。餅舖標記為中興路一段 26 巷入口位置。
 const mapPlaces = [
   {id:'fiber', lat:24.0999227, lng:120.6859648, address:'勝利二路 1 號', closed:'週一休館', hours:'週二至週日 09:00–17:00', source:'https://mofia.taichung.gov.tw/BusinessHours', bike:0},
-  {id:'culture', lat:24.09812, lng:120.67725, address:'新興路 2 號', closed:'週一及國定假日休館', hours:'週二至週日 09:00–12:00、14:00–17:00', source:'https://www.tchac.taichung.gov.tw/historybuilding?pid=90&uid=34', bike:1},
-  {id:'oldstreet', lat:24.095754, lng:120.677404, address:'大里街，福興宮周邊', closed:'街區全天可散步', hours:'沿街店家各自營業', source:'https://travel.taichung.gov.tw/zh-tw/attractions/intro/811', bike:2},
-  {id:'bakery', lat:24.0822343, lng:120.7000841, address:'中興路一段 26 巷 27 號（地圖標示巷口）', closed:'週六、週日及國定假日公休', hours:'平日 08:30–17:30，營業須先電話確認', source:'https://ysfa.com.tw/faq.php?lang=tw&tb=1', bike:3},
-  {id:'river', lat:24.1165642, lng:120.6738139, address:'環河路與爽文路交叉口周邊', closed:'戶外水岸無固定公休日', hours:'留意現場封閉與天候公告', source:'https://www.dali.taichung.gov.tw/media/325621/843016193971.pdf', bike:4}
+  {id:'culture', lat:24.09812, lng:120.67725, address:'新興路 2 號', closed:'週一休館，假日異動請先確認', hours:'週二至週日 09:00–12:00、14:00–17:00', source:'https://travel.taichung.gov.tw/zh-cn/attractions/intro/527', bike:1},
+  {id:'oldstreet', lat:24.095754, lng:120.677404, address:'大里街，福興宮周邊', closed:'街區全天可散步', hours:'沿街店家各自營業', source:'https://journey.tw/dali-street/', bike:2},
+  {id:'bakery', lat:24.0822343, lng:120.7000841, address:'中興路一段 26 巷 27 號（地圖標示巷口）', closed:'週六、週日及國定假日公休', hours:'平日 08:30–17:30，營業須先電話確認', source:'https://ysfa.com.tw/', bike:3},
+  {id:'river', lat:24.1165642, lng:120.6738139, address:'環河路與爽文路交叉口周邊', closed:'戶外水岸無固定公休日', hours:'留意現場封閉與天候公告', source:null, bike:4}
 ];
 // YouBike 官方站點基本資料，座標為站點位置，距離為直線估計。
 const mapBikes = [
@@ -21,6 +21,8 @@ places.forEach(p => {
   info.name = p.name;
   p.bike = mapBikes[info.bike].name;
   p.transit = `附近 YouBike 站為${p.bike}，站位請參考下方集章地圖。`;
+  if (p.id === 'culture') p.story = '大里杙文化館原為日治時期的保正集會所，建於 1929 年。1999 年配合老街風貌再造整建為文化館，展出大里史料與文物，並不定期規劃特展。';
+  if (p.id === 'oldstreet') p.story = '大里杙曾因河運形成商業聚落。走進亭仔腳街屋，還能看見慶源堂等老宅，以及通往福興宮的街巷。河道變遷後，街區逐漸回到居民的日常。';
   if (p.id === 'bakery') {
     p.bus = '中興路一段沿線站牌'; p.walk = '依下車站點';
     p.tip = '不一定營業，出發前請先打 04-2492-8611 確認';
@@ -55,10 +57,15 @@ showPlace = function(id) {
   const p = places.find(x=>x.id===id), info = mapPlaces.find(x=>x.id===id);
   if (!p || !info) return;
   collected.add(id); persist();
-  document.querySelector('#modal-content').innerHTML = `<p class="eyebrow">WALKING STOP · ${String(places.indexOf(p)+1).padStart(2,'0')}</p><h2>${p.name}</h2><p class="modal-subtitle">建議停留 ${p.stay}</p><div class="modal-facts">${p.tags.map(t=>`<span class="badge red">${t}</span>`).join('')}</div><p class="modal-story">${p.story}</p><p class="modal-tip"><strong>開放時間</strong><br>${info.closed}<br>${info.hours}<br><a href="${info.source}" target="_blank" rel="noopener">查看官方資訊 ↗</a> · <a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' 台中大里')}" target="_blank" rel="noopener">Google 地圖 ↗</a></p><p class="modal-tip"><strong>地址與交通</strong><br>臺中市大里區${info.address}<br>${p.transit}</p><p class="modal-tip">${p.tip}</p><p class="eyebrow">✳ 已收集「${p.mark}」景點印章</p>`;
+  const sourceLabel = p.id==='oldstreet'?'閱讀老街介紹 ↗':'查看官方資訊 ↗';
+  document.querySelector('#modal-content').innerHTML = `<p class="eyebrow">WALKING STOP · ${String(places.indexOf(p)+1).padStart(2,'0')}</p><h2>${p.name}</h2><p class="modal-subtitle">建議停留 ${p.stay}</p><div class="modal-facts">${p.tags.map(t=>`<span class="badge red">${t}</span>`).join('')}</div><p class="modal-story">${p.story}</p><p class="modal-tip"><strong>開放時間</strong><br>${info.closed}<br>${info.hours}<br>${info.source?`<a href="${info.source}" target="_blank" rel="noopener">${sourceLabel}</a> · `:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' 台中大里')}" target="_blank" rel="noopener">Google 地圖 ↗</a></p><p class="modal-tip"><strong>地址與交通</strong><br>臺中市大里區${info.address}<br>${p.transit}</p><p class="modal-tip">${p.tip}</p><p class="eyebrow">✳ 已收集「${p.mark}」景點印章</p>`;
   document.querySelector('#place-modal').showModal();
 };
 renderPlaces();
+
+document.querySelector('.hero-actions a[href="#routes"]').addEventListener('click', () => {
+  document.querySelector('.route-tab[data-route="full"]').click();
+});
 
 // 以 Web Mercator 投影放置底圖與標記，縮放時保持地理位置一致。
 const mapView = document.querySelector('#stamp-map-view');
