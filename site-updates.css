@@ -1,6 +1,6 @@
 .place-hours{color:var(--blue);font-size:12px;margin:8px 0 4px;font-weight:600}
 .place-card{padding-bottom:12px}
-.hero .art-image{background:linear-gradient(180deg,transparent 42%,#27251e70),url('street-view.jpg') center/cover}
+.hero .art-image{background:linear-gradient(180deg,transparent 42%,#27251e70),url('https://i0.wp.com/journey.tw/wp-content/uploads/2021-01-10-153706-49.jpg?fit=2000%2C1335&quality=99&ssl=1') center/cover,url('street-view.jpg') center/cover}
 .postcard-art{background:linear-gradient(180deg,transparent 35%,#27251e85),url('street-view.jpg') center/cover}
 .place-card .place-art[data-mark="織"]{background:#ddd url('fiber.jpg') center/cover}
 .place-card .place-art[data-mark="史"]{background:#ddd url('culture.jpg') center/cover}
