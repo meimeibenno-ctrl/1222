@@ -83,3 +83,22 @@ button.stamp:hover,button.stamp:focus-visible{border-color:var(--red);color:var(
  button.stamp{width:51px;height:51px;font-size:19px}
  #places,#routes,#then-now,#stamps,#transport,#stamp-map{scroll-margin-top:70px}
 }
+/* 本機交通底圖與可操作的視窗控制 */
+#map-base{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stamp-map-view{background:#e6e2d7}
+.map-road-label{font:500 11px var(--sans);fill:#514d43;stroke:#f7f3eb;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}
+.map-pin{width:30px;height:30px}
+#place-modal{overflow:hidden;padding:34px}
+#place-modal #modal-content{max-height:calc(90dvh - 72px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 0}
+#place-modal .modal-close{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--paper);color:var(--ink);line-height:1}
+#place-modal .modal-close:hover,#place-modal .modal-close:focus-visible{border-color:var(--red);color:var(--red);outline:2px solid var(--red);outline-offset:2px}
+#place-modal .modal-close + #modal-content>.eyebrow:first-child{padding-right:42px}
+.stamp-instruction{min-height:1.8em}
+button.stamp{touch-action:manipulation}
+button.stamp[aria-pressed="true"]{background:#f7f3eb88}
+@media(max-width:600px){
+ #place-modal{padding:24px 20px}
+ #place-modal #modal-content{max-height:calc(90dvh - 52px)}
+ #place-modal .modal-close{top:6px;right:6px}
+}
+#map-markers .map-leaders{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke:#6b6559;stroke-width:1.4}

@@ -66,9 +66,51 @@ document.querySelector('#full-route-link').addEventListener('click', () => {
   document.querySelector('.route-tab[data-route="full"]').click();
 });
 
+// 本機向量底圖使用簡化後的 OpenStreetMap 道路資料。
+const svgNS='http://www.w3.org/2000/svg';
+let baseGroup, labelGroup;
+function prepareOfflineMap(){
+  const svg=document.querySelector('#map-base');
+  const styles={
+    park:{fill:'#c9d9bd',stroke:'none'},
+    water:{fill:'#b7d6e1',stroke:'none'},
+    stream:{fill:'none',stroke:'#a4c9d8','stroke-width':3},
+    street:{fill:'none',stroke:'#faf7ef','stroke-width':2.5},
+    path:{fill:'none',stroke:'#b9ad98','stroke-width':1,'stroke-dasharray':'3 3'},
+    secondary:{fill:'none',stroke:'#f4dba0','stroke-width':4},
+    major:{fill:'none',stroke:'#edbb83','stroke-width':5.5}
+  };
+  baseGroup=document.createElementNS(svgNS,'g');
+  for(const [type,style] of Object.entries(styles)){
+    const path=document.createElementNS(svgNS,'path');
+    path.setAttribute('d',daliMapData.features.filter(f=>f.t===type).map(f=>f.d).join(' '));
+    path.setAttribute('vector-effect','non-scaling-stroke');
+    path.setAttribute('stroke-linecap','round');path.setAttribute('stroke-linejoin','round');
+    Object.entries(style).forEach(([k,v])=>path.setAttribute(k,v));
+    baseGroup.append(path);
+  }
+  labelGroup=document.createElementNS(svgNS,'g');
+  svg.append(baseGroup,labelGroup);
+}
+function drawOfflineMap(left,top,w,h){
+  const scale=2**(mapZoom-14), ox=daliMapData.origin[0]*2**mapZoom-left, oy=daliMapData.origin[1]*2**mapZoom-top;
+  baseGroup.setAttribute('transform',`translate(${ox} ${oy}) scale(${scale})`);
+  labelGroup.replaceChildren();
+  const used=[], names=new Set();
+  const candidates=daliMapData.features.filter(f=>f.n&&(f.t==='major'||(mapZoom>13.5&&f.t==='secondary')||(mapZoom>15.5&&f.t==='street'))).sort((a,b)=>({major:0,secondary:1,street:2}[a.t]-{major:0,secondary:1,street:2}[b.t]));
+  for(const f of candidates){
+    const x=ox+f.x*scale,y=oy+f.y*scale,half=f.n.length*5.5+5;
+    if(x<half||x>w-half||y<14||y>h-14||names.has(f.n)||used.some(r=>Math.abs(x-r.x)<half+r.half&&Math.abs(y-r.y)<19))continue;
+    const text=document.createElementNS(svgNS,'text');text.setAttribute('x',x);text.setAttribute('y',y);
+    text.setAttribute('text-anchor','middle');text.setAttribute('class','map-road-label');text.textContent=f.n;
+    labelGroup.append(text);used.push({x,y,half});names.add(f.n);
+  }
+}
+prepareOfflineMap();
+
 // 以 Web Mercator 投影放置底圖與標記，縮放時保持地理位置一致。
 const mapView = document.querySelector('#stamp-map-view');
-const tileLayer = document.querySelector('#map-tiles');
+// 地圖底圖已隨網站一起部署。
 const markerLayer = document.querySelector('#map-markers');
 let mapZoom, mapCenter, selectedMap = null;
 const allMapPoints = [...mapPlaces.map((p,i)=>({...p,label:String(i+1),kind:'place'})), ...mapBikes.map((p,i)=>({...p,label:String.fromCharCode(65+i),kind:'bike'}))];
@@ -89,18 +131,33 @@ function drawMap() {
   const w=mapView.clientWidth,h=mapView.clientHeight,z=Math.floor(mapZoom),scale=2**(mapZoom-z),size=256*scale;
   const cx=mapCenter[0]*2**mapZoom,cy=mapCenter[1]*2**mapZoom,left=cx-w/2,top=cy-h/2;
   const x0=Math.floor(left/size),x1=Math.floor((left+w)/size),y0=Math.floor(top/size),y1=Math.floor((top+h)/size);
-  tileLayer.innerHTML='';
-  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
-    const img=document.createElement('img');img.alt='';img.draggable=false;
-    img.src=`https://tile.openstreetmap.org/${z}/${tx}/${ty}.png`;
-    Object.assign(img.style,{left:`${tx*size-left}px`,top:`${ty*size-top}px`,width:`${size+0.5}px`,height:`${size+0.5}px`});tileLayer.append(img);
-  }
+  drawOfflineMap(left,top,w,h);
   markerLayer.innerHTML='';
+  const leaders=document.createElementNS(svgNS,'svg');
+  leaders.setAttribute('class','map-leaders');
+  const placed=[];
+  markerLayer.append(leaders);
   allMapPoints.forEach(p=>{
     const pos=projectPoint(p.lat,p.lng,mapZoom),btn=document.createElement('button');
+    const x=pos[0]-left,y=pos[1]-top;
+    if(x < -16 || x > w+16 || y < -16 || y > h+16)return;
+    let px=x,py=y;
+    // 鄰近標記稍微錯開，細線仍指向實際座標。
+    for(let i=0;i<25;i++){
+      const angle=i*Math.PI/4, radius=i===0?0:24+Math.floor((i-1)/8)*18;
+      const tx=Math.max(16,Math.min(w-16,x+Math.cos(angle)*radius));
+      const ty=Math.max(16,Math.min(h-16,y+Math.sin(angle)*radius));
+      if(placed.every(q=>Math.hypot(q.x-tx,q.y-ty)>=32)){px=tx;py=ty;break;}
+    }
+    placed.push({x:px,y:py});
+    if(Math.hypot(px-x,py-y)>2){
+      const line=document.createElementNS(svgNS,'line');
+      Object.entries({x1:x,y1:y,x2:px,y2:py}).forEach(([k,v])=>line.setAttribute(k,v));
+      leaders.append(line);
+    }
     btn.className=`map-pin ${p.kind}`;btn.textContent=p.label;btn.title=p.name;
     btn.setAttribute('aria-label',`${p.kind==='place'?'景點':'YouBike 站'} ${p.name}`);
-    Object.assign(btn.style,{left:`${pos[0]-left}px`,top:`${pos[1]-top}px`});
+    Object.assign(btn.style,{left:`${px}px`,top:`${py}px`});
     btn.addEventListener('click',()=>selectMap(p));markerLayer.append(btn);
   });
 }
@@ -113,7 +170,7 @@ document.querySelectorAll('[data-map-zoom]').forEach(b=>b.addEventListener('clic
 document.querySelector('#map-legend').innerHTML=mapPlaces.map((p,i)=>`<li><button type="button" data-map-place="${i}"><b>${i+1}</b><span>${places[i].name}<small>${p.address}</small></span></button><button type="button" data-map-bike="${i}"><b>${String.fromCharCode(65+i)}</b><span>YouBike ${mapBikes[i].name}<small>${mapBikes[i].address}</small></span></button></li>`).join('');
 document.querySelectorAll('[data-map-place]').forEach(b=>b.addEventListener('click',()=>selectMap(allMapPoints[Number(b.dataset.mapPlace)])));
 document.querySelectorAll('[data-map-bike]').forEach(b=>b.addEventListener('click',()=>selectMap(allMapPoints[5+Number(b.dataset.mapBike)])));
-new ResizeObserver(fitMap).observe(mapView);fitMap();
+if('ResizeObserver' in window)new ResizeObserver(fitMap).observe(mapView);else window.addEventListener('resize',fitMap);fitMap();
 let dragStart = null;
 mapView.addEventListener('pointerdown', e => {
   if(e.target.closest('button') || e.button !== 0) return;
