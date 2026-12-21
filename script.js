@@ -16,14 +16,22 @@ function renderRoute(key){document.querySelector('#route-content').innerHTML=rou
 function renderStamps(){
   const list=document.querySelector('#stamp-list');if(!list)return;
   list.innerHTML=places.map(p=>`<div class="stamp-slot"><button type="button" class="stamp ${collected.has(p.id)?'collected':''}" data-stamp="${p.id}" aria-label="蓋下${p.name}印章" aria-pressed="${collected.has(p.id)}" title="${p.name}">${p.mark}<small>${collected.has(p.id)?'已收集':'未收集'}</small></button><span>${p.name}</span></div>`).join('');
-  list.querySelectorAll('[data-stamp]').forEach(button=>button.addEventListener('click',()=>{
-    const id=button.dataset.stamp;
-    if(!collected.has(id)){collected.add(id);persist();const hint=document.querySelector('.stamp-instruction');if(hint&&hint.textContent!=='目前無法儲存進度，重新整理後可能遺失。')hint.textContent='已蓋下「'+places.find(p=>p.id===id).name+'」印章';document.querySelector(`[data-stamp="${id}"]`).focus();}
-  }));
   const n=collected.size;document.querySelector('#stamp-progress-label').textContent=`已收集 ${n} / 5 枚`;
   document.querySelector('#stamp-progress-percent').textContent=`${Math.round(n/5*100)}%`;
   document.querySelector('#stamp-progress-bar').style.width=`${n/5*100}%`;
 }
+// 使用事件委派，重新繪製印章後仍可點選。
+document.querySelector('#stamp-list').addEventListener('click',e=>{
+  const button=e.target.closest('button[data-stamp]');
+  if(!button)return;
+  const id=button.dataset.stamp, place=places.find(p=>p.id===id);
+  if(!place)return;
+  collected.add(id);
+  persist();
+  const hint=document.querySelector('.stamp-instruction');
+  if(hint && hint.textContent!=='目前無法儲存進度，重新整理後可能遺失。')hint.textContent='已蓋下「'+place.name+'」印章';
+  document.querySelector('[data-stamp="'+id+'"]').focus({preventScroll:true});
+});
 function phrase(){const s=document.querySelector('#phrase-select');return s.value==='custom'?(document.querySelector('#custom-phrase').value||'今天不趕路，剛剛好。'):s.value}
 
 // Canvas 使用匿名跨來源載入，讓 PNG 匯出維持可用。

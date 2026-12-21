@@ -106,13 +106,15 @@ function drawOfflineMap(left,top,w,h){
     labelGroup.append(text);used.push({x,y,half});names.add(f.n);
   }
 }
+let mapZoom, mapCenter, selectedMap = null;
+// 底圖載入失敗時保留各景點的外部地圖入口。
+try {
 prepareOfflineMap();
 
 // 以 Web Mercator 投影放置底圖與標記，縮放時保持地理位置一致。
 const mapView = document.querySelector('#stamp-map-view');
 // 地圖底圖已隨網站一起部署。
 const markerLayer = document.querySelector('#map-markers');
-let mapZoom, mapCenter, selectedMap = null;
 const allMapPoints = [...mapPlaces.map((p,i)=>({...p,label:String(i+1),kind:'place'})), ...mapBikes.map((p,i)=>({...p,label:String.fromCharCode(65+i),kind:'bike'}))];
 function projectPoint(lat,lng,z) {
   const size = 256 * 2**z, sin = Math.sin(lat*Math.PI/180);
@@ -186,6 +188,16 @@ mapView.addEventListener('pointermove', e => {
 function endMapDrag(){dragStart=null;mapView.classList.remove('dragging');}
 mapView.addEventListener('pointerup',endMapDrag);
 mapView.addEventListener('pointercancel',endMapDrag);
+
+} catch(error) {
+  console.error('交通地圖初始化失敗',error);
+  document.querySelector('#map-fallback').hidden=false;
+  document.querySelector('#stamp-map-view').hidden=true;
+  document.querySelectorAll('.map-controls').forEach(el=>el.hidden=true);
+  document.querySelector('#map-legend').innerHTML=mapPlaces.map((p,i)=>
+    '<li><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(p.lat+','+p.lng)+'">'+places[i].name+' ↗</a> · <a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query='+encodeURIComponent(mapBikes[i].lat+','+mapBikes[i].lng)+'">YouBike '+mapBikes[i].name+' ↗</a></li>'
+  ).join('');
+}
 // 古今照片使用固定畫面裁切，滑桿只調整可見範圍。
 const photoRange=document.querySelector('.compare-range'),pastPhoto=document.querySelector('.past-photo');
 photoRange.addEventListener('input',()=>{pastPhoto.style.width='100%';pastPhoto.style.clipPath=`inset(0 ${100-Number(photoRange.value)}% 0 0)`;});
