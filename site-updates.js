@@ -45,7 +45,7 @@ renderPlaces = function() {
   const root = document.querySelector('#places-grid');
   root.innerHTML = places.map((p,i) => {
     const info = mapPlaces[i];
-    return `<article class="place-card" tabindex="0" role="button" data-place="${p.id}" aria-label="查看${p.name}詳細資訊並收集印章"><div class="place-art" data-mark="${p.mark}"></div><div class="place-body"><div class="place-kicker"><span>0${i+1} / WALKING STOP</span>${['fiber','culture','bakery'].includes(p.id)?`<span class="status ${openToday(p)?'':'closed'}">● ${p.id==='bakery'?'營業請先致電':openToday(p)?'今日開放':'今日公休'}</span>`:''}</div><h3>${p.name}</h3><div class="place-facts"><span class="badge red">◷ ${p.stay}</span>${p.tags.map(t=>`<span class="badge blue">${t}</span>`).join('')}</div><p class="place-hours">● ${info.closed}</p><p class="place-transit">公車 ${p.bus}・步行 ${p.walk}<br>🚲 ${p.bike}</p><p class="place-reminder">✳ ${p.tip}</p><span class="place-open">點我看故事 ↗</span></div></article>`;
+    return `<article class="place-card" tabindex="0" role="button" data-place="${p.id}" aria-label="查看${p.name}詳細資訊"><div class="place-art" data-mark="${p.mark}"></div><div class="place-body"><div class="place-kicker"><span>0${i+1} / WALKING STOP</span>${['fiber','culture','bakery'].includes(p.id)?`<span class="status ${openToday(p)?'':'closed'}">● ${p.id==='bakery'?'營業請先致電':openToday(p)?'今日開放':'今日公休'}</span>`:''}</div><h3>${p.name}</h3><div class="place-facts"><span class="badge red">◷ ${p.stay}</span>${p.tags.map(t=>`<span class="badge blue">${t}</span>`).join('')}</div><p class="place-hours">● ${info.closed}</p><p class="place-transit">公車 ${p.bus}・步行 ${p.walk}<br>🚲 ${p.bike}</p><p class="place-reminder">✳ ${p.tip}</p><span class="place-open">點我看故事 ↗</span></div></article>`;
   }).join('');
   root.querySelectorAll('.place-card').forEach(card => {
     const show = () => showPlace(card.dataset.place);
@@ -56,14 +56,13 @@ renderPlaces = function() {
 showPlace = function(id) {
   const p = places.find(x=>x.id===id), info = mapPlaces.find(x=>x.id===id);
   if (!p || !info) return;
-  collected.add(id); persist();
   const sourceLabel = p.id==='oldstreet'?'閱讀老街介紹 ↗':'查看官方資訊 ↗';
-  document.querySelector('#modal-content').innerHTML = `<p class="eyebrow">WALKING STOP · ${String(places.indexOf(p)+1).padStart(2,'0')}</p><h2>${p.name}</h2><p class="modal-subtitle">建議停留 ${p.stay}</p><div class="modal-facts">${p.tags.map(t=>`<span class="badge red">${t}</span>`).join('')}</div><p class="modal-story">${p.story}</p><p class="modal-tip"><strong>開放時間</strong><br>${info.closed}<br>${info.hours}<br>${info.source?`<a href="${info.source}" target="_blank" rel="noopener">${sourceLabel}</a> · `:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' 台中大里')}" target="_blank" rel="noopener">Google 地圖 ↗</a></p><p class="modal-tip"><strong>地址與交通</strong><br>臺中市大里區${info.address}<br>${p.transit}</p><p class="modal-tip">${p.tip}</p><p class="eyebrow">✳ 已收集「${p.mark}」景點印章</p>`;
+  document.querySelector('#modal-content').innerHTML = `<p class="eyebrow">WALKING STOP · ${String(places.indexOf(p)+1).padStart(2,'0')}</p><h2>${p.name}</h2><p class="modal-subtitle">建議停留 ${p.stay}</p><div class="modal-facts">${p.tags.map(t=>`<span class="badge red">${t}</span>`).join('')}</div><p class="modal-story">${p.story}</p><p class="modal-tip"><strong>開放時間</strong><br>${info.closed}<br>${info.hours}<br>${info.source?`<a href="${info.source}" target="_blank" rel="noopener">${sourceLabel}</a> · `:''}<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.name+' 台中大里')}" target="_blank" rel="noopener">Google 地圖 ↗</a></p><p class="modal-tip"><strong>地址與交通</strong><br>臺中市大里區${info.address}<br>${p.transit}</p><p class="modal-tip">${p.tip}</p><p class="eyebrow">可至收集印章區手動蓋章</p>`;
   document.querySelector('#place-modal').showModal();
 };
 renderPlaces();
 
-document.querySelector('.hero-actions a[href="#routes"]').addEventListener('click', () => {
+document.querySelector('#full-route-link').addEventListener('click', () => {
   document.querySelector('.route-tab[data-route="full"]').click();
 });
 

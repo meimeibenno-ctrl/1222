@@ -44,3 +44,42 @@
 .map-legend button:hover span{text-decoration:underline}
 @media(max-width:850px){.stamp-map-section{padding-left:22px;padding-right:22px}.map-legend{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.stamp-map-section{padding:50px 18px 75px}.stamp-map-view{height:370px}.map-legend{grid-template-columns:1fr}.map-legend li{display:grid;grid-template-columns:1fr 1fr;gap:8px}.map-legend button{font-size:11px}.compare-wrap .today-photo .photo-label{right:8px}.compare-wrap .past-photo .photo-label{left:8px}.photo-label{top:8px;font-size:9px;padding:3px 7px}}
+/* Navigation, manual stamps and transport */
+.hero-actions{flex-wrap:wrap;gap:10px}
+.transport-link{border:1px solid var(--line);padding:10px 13px;white-space:nowrap;color:var(--ink)}
+.transport-link:hover,.button-outline:hover{border-color:var(--red);color:var(--red)}
+.places-heading-actions{display:flex;align-items:center;gap:18px}
+.places-heading-actions .button{white-space:nowrap}
+.places-route-action{display:flex;justify-content:center;margin:28px 0 16px}
+.stamp-list{align-items:flex-start;gap:12px}
+.stamp-slot{display:flex;flex-direction:column;align-items:center;gap:7px;width:72px;text-align:center}
+.stamp-slot>span{font-size:10px;line-height:1.5;color:var(--muted)}
+button.stamp{width:58px;height:58px;background:transparent;cursor:pointer;padding:0 0 5px;font-size:22px;color:#877d6d}
+button.stamp:hover,button.stamp:focus-visible{border-color:var(--red);color:var(--red);outline:2px solid var(--red);outline-offset:3px}
+.stamp-slot:nth-child(even) .stamp.collected{color:var(--blue);border-color:var(--blue);transform:rotate(6deg)}
+.stamp-instruction{font-size:12px;color:var(--muted);margin:0 0 16px}
+.transport-section{background:var(--paper)}
+.transport-intro{padding:72px max(32px,calc((100% - 1120px)/2)) 0}
+.transport-intro h2{font-size:36px;margin:0}
+.transport-intro>p:not(.eyebrow){max-width:620px;color:var(--muted);line-height:1.9}
+.transport-options{display:flex;flex-wrap:wrap;gap:8px}
+.transport-options span{border:1px solid var(--line);color:var(--blue);padding:8px 12px;font-size:12px}
+.transport-section .stamp-map-section{padding-top:38px}
+#places,#routes,#then-now,#stamps,#transport,#stamp-map{scroll-margin-top:85px}
+@media(max-width:850px){
+ .site-header .transport-link{display:inline-flex;gap:6px;align-items:center}
+ .transport-intro{padding-left:22px;padding-right:22px}
+}
+@media(max-width:600px){
+ .site-header .transport-link{font-size:11px;padding:7px 8px;min-height:38px;order:3}
+ .site-header .menu-toggle{margin-left:auto;order:2}
+ .site-header{gap:6px}
+ .places-heading-actions{align-items:flex-start;flex-direction:column;gap:10px}
+ .places-heading-actions .button{min-height:42px}
+ .transport-intro{padding:50px 18px 0}
+ .transport-intro h2{font-size:29px}
+ .stamp-list{gap:8px}
+ .stamp-slot{width:58px}
+ button.stamp{width:51px;height:51px;font-size:19px}
+ #places,#routes,#then-now,#stamps,#transport,#stamp-map{scroll-margin-top:70px}
+}
