@@ -115,7 +115,8 @@ prepareOfflineMap();
 const mapView = document.querySelector('#stamp-map-view');
 // 地圖底圖已隨網站一起部署。
 const markerLayer = document.querySelector('#map-markers');
-const allMapPoints = [...mapPlaces.map((p,i)=>({...p,label:String(i+1),kind:'place'})), ...mapBikes.map((p,i)=>({...p,label:String.fromCharCode(65+i),kind:'bike'}))];
+const busStops = [{name:"纖維博物館（中興路）",lat:24.09992,lng:120.68596,route:"158"},{name:"大里運動公園",lat:24.1015,lng:120.689,route:"50"}];
+const allMapPoints = [...mapPlaces.map((p,i)=>({...p,label:String(i+1),kind:'place'})), ...mapBikes.map((p,i)=>({...p,label:String.fromCharCode(65+i),kind:'bike'})), ...busStops.map((p,i)=>({...p,label:'B'+(i+1),kind:'bus'}))];
 function projectPoint(lat,lng,z) {
   const size = 256 * 2**z, sin = Math.sin(lat*Math.PI/180);
   return [(lng+180)/360*size,(0.5-Math.log((1+sin)/(1-sin))/(4*Math.PI))*size];
@@ -158,20 +159,21 @@ function drawMap() {
       leaders.append(line);
     }
     btn.className=`map-pin ${p.kind}`;btn.textContent=p.label;btn.title=p.name;
-    btn.setAttribute('aria-label',`${p.kind==='place'?'景點':'YouBike 站'} ${p.name}`);
+    btn.setAttribute('aria-label',`${p.kind==='place'?'景點':p.kind==='bus'?'公車站':'YouBike 站'} ${p.name}`);
     Object.assign(btn.style,{left:`${px}px`,top:`${py}px`});
     btn.addEventListener('click',()=>selectMap(p));markerLayer.append(btn);
   });
 }
 function selectMap(p) {
   mapZoom=16;mapCenter=projectPoint(p.lat,p.lng,0);selectedMap=p;drawMap();
-  document.querySelector('#map-selection').textContent=`${p.kind==='place'?'景點':'YouBike 站'} ${p.label} · ${p.name}`;
+  document.querySelector('#map-selection').textContent=`${p.kind==='place'?'景點':p.kind==='bus'?'公車站':'YouBike 站'} ${p.label} · ${p.name}`;
 }
 document.querySelector('#map-fit').addEventListener('click',()=>{fitMap();document.querySelector('#map-selection').textContent='選擇地圖標記或下方清單查看位置';});
 document.querySelectorAll('[data-map-zoom]').forEach(b=>b.addEventListener('click',()=>{mapZoom=Math.max(11,Math.min(18,mapZoom+Number(b.dataset.mapZoom)));drawMap();}));
-document.querySelector('#map-legend').innerHTML=mapPlaces.map((p,i)=>`<li><button type="button" data-map-place="${i}"><b>${i+1}</b><span>${places[i].name}<small>${p.address}</small></span></button><button type="button" data-map-bike="${i}"><b>${String.fromCharCode(65+i)}</b><span>YouBike ${mapBikes[i].name}<small>${mapBikes[i].address}</small></span></button></li>`).join('');
+document.querySelector('#map-legend').innerHTML=mapPlaces.map((p,i)=>`<li><button type="button" data-map-place="${i}"><b>${i+1}</b><span>${places[i].name}<small>${p.address}</small></span></button><button type="button" data-map-bike="${i}"><b>${String.fromCharCode(65+i)}</b><span>YouBike ${mapBikes[i].name}<small>${mapBikes[i].address}</small></span></button></li>`).join('')+busStops.map((p,i)=>`<li><button type="button" data-map-bus="${i}"><b>B${i+1}</b><span>${p.name}<small>${p.route} 路・位置為景點附近示意</small></span></button></li>`).join('');
 document.querySelectorAll('[data-map-place]').forEach(b=>b.addEventListener('click',()=>selectMap(allMapPoints[Number(b.dataset.mapPlace)])));
 document.querySelectorAll('[data-map-bike]').forEach(b=>b.addEventListener('click',()=>selectMap(allMapPoints[5+Number(b.dataset.mapBike)])));
+document.querySelectorAll('[data-map-bus]').forEach(b=>b.addEventListener('click',()=>selectMap(allMapPoints[10+Number(b.dataset.mapBus)])));
 if('ResizeObserver' in window)new ResizeObserver(fitMap).observe(mapView);else window.addEventListener('resize',fitMap);fitMap();
 let dragStart = null;
 mapView.addEventListener('pointerdown', e => {

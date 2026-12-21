@@ -105,3 +105,5 @@ button.stamp[aria-pressed="true"]{background:#f7f3eb88}
 
 [hidden]{display:none!important}
 #map-fallback:not([hidden]){padding:12px;border:1px solid var(--line)}
+
+.route-stamp-action{margin:20px 0;text-align:center}.station-access{padding:32px max(32px,calc((100% - 1120px)/2)) 0}.station-access h3{font-family:var(--serif);font-size:24px;margin:0}.station-access>p:not(.eyebrow){color:var(--muted);line-height:1.8;font-size:13px;max-width:720px}.rail-map{display:block;width:100%;max-width:720px;background:#efe9dc;border:1px solid var(--line)}.rail-label{font:600 12px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#efe9dc;stroke-width:3px}.station-links,.rail-point-list{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0}.station-links a,.rail-point-list a{color:var(--blue);text-decoration:underline;font-size:12px;padding:5px 0}.map-pin.bus,.map-legend [data-map-bus] b{background:#65517b}@media(max-width:600px){.station-access{padding:24px 18px 0}}
